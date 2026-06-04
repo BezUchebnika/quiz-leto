@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Готов ли ваш английский к лету?</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Mulish:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f7f5f0; --card: #ffffff; --text: #1a1a18; --text-muted: #6b6b65;
+    --accent: #111110; --accent-light: #f0f0f0; --accent-mid: #444441;
+    --warn: #b35c1e; --border-strong: rgba(0,0,0,0.15); --radius: 12px;
+    --correct: #111110; --correct-bg: #f0f0f0; --partial: #8a6a00; --partial-bg: #fef8e1;
+    --wrong: #8b2020; --wrong-bg: #fdeaea;
+  }
+  body { font-family: 'Mulish', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 0; }
+  .hero { background: var(--accent); color: #fff; padding: 20px 20px 16px; text-align: center; }
+  .hero-tag { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; color: rgba(255,255,255,0.65); margin-bottom: 16px; }
+  .hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(18px, 4vw, 26px); font-weight: 400; line-height: 1.2; margin-bottom: 8px; color: #fff; }
+  .hero p { font-size: 15px; color: rgba(255,255,255,0.75); max-width: 480px; margin: 0 auto 12px; line-height: 1.5; font-size: 14px; }
+  .hero-meta { display: flex; justify-content: center; gap: 24px; font-size: 13px; color: rgba(255,255,255,0.6); }
+  .main { max-width: 640px; margin: 0 auto; padding: 32px 16px 60px; }
+  .progress-bar-wrap { background: rgba(0,0,0,0.08); border-radius: 100px; height: 4px; margin-bottom: 32px; overflow: hidden; }
+  .progress-bar { height: 100%; background: var(--accent); border-radius: 100px; transition: width 0.4s ease; }
+  .q-card { background: var(--card); border: 0.5px solid var(--border-strong); border-radius: var(--radius); padding: 28px 24px 24px; margin-bottom: 16px; display: none; }
+  .q-card.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .q-number { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; }
+  .q-situation { font-size: 13px; color: var(--text-muted); font-style: italic; line-height: 1.55; margin-bottom: 12px; padding: 10px 14px; background: var(--bg); border-radius: 8px; border-left: 3px solid #111110; }
+  .q-question { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 400; line-height: 1.4; margin-bottom: 20px; color: var(--text); }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option { display: flex; align-items: flex-start; gap: 12px; padding: 13px 16px; border: 0.5px solid var(--border-strong); border-radius: 8px; cursor: pointer; transition: all 0.15s; background: var(--card); text-align: left; width: 100%; font-family: 'Mulish', sans-serif; font-size: 14px; color: var(--text); line-height: 1.5; }
+  .option:hover { border-color: var(--accent-mid); background: var(--accent-light); }
+  .option-letter { flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--border-strong); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: var(--text-muted); transition: all 0.15s; margin-top: 1px; }
+  .option.correct { border-color: var(--correct); background: var(--correct-bg); }
+  .option.correct .option-letter { background: var(--correct); border-color: var(--correct); color: #fff; }
+  .option.partial { border-color: var(--partial); background: var(--partial-bg); }
+  .option.partial .option-letter { background: var(--partial); border-color: var(--partial); color: #fff; }
+  .option.wrong { border-color: var(--wrong); background: var(--wrong-bg); }
+  .option.wrong .option-letter { background: var(--wrong); border-color: var(--wrong); color: #fff; }
+  .option.disabled { cursor: default; pointer-events: none; }
+  .option-badge { display: none; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 100px; margin-left: auto; flex-shrink: 0; align-self: center; white-space: nowrap; }
+  .option.correct .option-badge { display: inline-flex; background: var(--correct); color: #fff; }
+  .option.partial .option-badge { display: inline-flex; background: var(--partial); color: #fff; }
+  .comment-box { display: none; margin-top: 16px; padding: 14px 16px; background: var(--bg); border-radius: 8px; border-left: 3px solid #111110; }
+  .comment-box.show { display: block; animation: fadeIn 0.2s ease; }
+  .comment-row { font-size: 13px; color: var(--text-muted); line-height: 1.6; margin-bottom: 5px; }
+  .comment-row:last-child { margin-bottom: 0; }
+  .comment-row b { color: var(--text); font-weight: 700; margin-right: 4px; }
+  .btn-next { display: none; margin-top: 20px; padding: 12px 28px; background: var(--accent); color: #fff; border: none; border-radius: 8px; font-family: 'Mulish', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.15s; width: 100%; }
+  .btn-next:hover { background: var(--accent-mid); }
+  .btn-next.show { display: block; }
+  .result-card { display: none; background: var(--card); border: 0.5px solid var(--border-strong); border-radius: var(--radius); padding: 36px 28px; text-align: center; }
+  .result-card.show { display: block; animation: fadeIn 0.4s ease; }
+  .result-score { font-family: 'Playfair Display', serif; font-size: 56px; font-weight: 400; color: var(--accent); line-height: 1; margin-bottom: 4px; }
+  .result-max { font-size: 14px; color: var(--text-muted); margin-bottom: 20px; }
+  .result-label { font-size: 20px; font-weight: 600; margin-bottom: 10px; }
+  .result-desc { font-size: 15px; color: var(--text-muted); line-height: 1.65; max-width: 440px; margin: 0 auto 28px; }
+  .result-divider { height: 0.5px; background: var(--border-strong); margin: 24px 0; }
+  .personal-title { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 14px; text-align: left; }
+  .personal-item { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 8px; background: var(--bg); margin-bottom: 8px; text-align: left; font-size: 13px; line-height: 1.55; }
+  .personal-icon { flex-shrink: 0; width: 20px; height: 20px; background: var(--warn); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 10px; font-weight: 700; margin-top: 1px; }
+  .personal-item strong { display: block; margin-bottom: 2px; color: var(--text); }
+  .personal-item span { color: var(--text-muted); }
+  .no-gaps { padding: 14px 16px; background: var(--correct-bg); border-radius: 8px; font-size: 14px; color: var(--correct); font-weight: 500; text-align: center; margin-bottom: 8px; }
+  .cta-block { background: var(--accent); border-radius: 10px; padding: 24px 20px; color: #fff; text-align: left; margin-top: 24px; }
+  .cta-block p { font-size: 14px; line-height: 1.65; color: rgba(255,255,255,0.85); margin-bottom: 16px; }
+  .cta-word { font-weight: 700; font-style: italic; letter-spacing: 0.04em; color: #fff; }
+  .btn-tg { display: block; padding: 13px 20px; background: #fff; color: var(--accent); border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 14px; text-align: center; transition: opacity 0.15s; }
+  .btn-tg:hover { opacity: 0.9; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-tag">Bez<span style="text-transform:uppercase">u</span>chebnika</div>
+  <h1>Готов ли ваш английский к лету?</h1>
+  <p>8 реальных ситуаций. Справитесь или нет?</p>
+  <div class="hero-meta">
+    <span>8 вопросов</span>
+    <span>·</span>
+    <span>~5 минут</span>
+    <span>·</span>
+    <span>Результат сразу</span>
+  </div>
+</div>
+
+<div class="main">
+  <div class="progress-bar-wrap">
+    <div class="progress-bar" id="progress" style="width:0%"></div>
+  </div>
+
+  <div class="q-card active" id="q1">
+    <div class="q-number">Вопрос 1 из 8</div>
+    <div class="q-situation">Вы на вечеринке. Подходит иностранец: "Hi! What do you do?" Хотите сказать: "Я менеджер. Работаю в IT."</div>
+    <div class="q-question">Как скажете?</div>
+    <div class="options">
+      <button class="option" data-q="1" data-val="0" onclick="choose(this)"><span class="option-letter">A</span><span>I'm manager. I work in IT.</span><span class="option-badge">✓</span></button>
+      <button class="option" data-q="1" data-val="0" onclick="choose(this)"><span class="option-letter">B</span><span>I'm a manager. I working in IT.</span><span class="option-badge">✓</span></button>
+      <button class="option" data-q="1" data-val="0" onclick="choose(this)"><span class="option-letter">C</span><span>I'm a manager. I'm working in IT.</span><span class="option-badge">✓</span></button>
+      <button class="option" data-q="1" data-val="1" onclick="choose(this)"><span class="option-letter">D</span><span>I'm a manager. I work in IT.</span><span class="option-badge">✓ Лучший</span></button>
+    </div>
+    <div class="comment-box" id="c1">
+      <div class="comment-row"><b>A —</b> пропущен артикль перед профессией. "I'm manager" — так не говорят.</div>
+      <div class="comment-row"><b>B —</b> артикль есть, но глагол сломан: "I working" без вспомогательного is.</div>
+      <div class="comment-row"><b>C —</b> грамматически верно, но "I'm working" — ощущение, что работаете прямо сейчас, на вечеринке.</div>
+      <div class="comment-row"><b>D —</b> точно и естественно. Артикль на месте, глагол в нужной форме.</div>
+    </div>
+    <button class="btn-next" id="n1" onclick="next(2)">Следующий вопрос →</button>
+  </div>
+
+  <div class="q-card" id="q2">
+    <div class="q-number">Вопрос 2 из 8</div>
+    <div class="q-situation">Вы в кафе в Барселоне. Хотите спросить: "У вас есть зелёный чай?"</div>
+    <div class="q-question">Как спросите?</div>
+    <div class="options">
+      <button class="option" data-q="2" data-val="0" onclick="choose(this)"><span class="option-letter">A</span><span>Have you green tea?</span><span class="option-badge">✓</span></button>
+      <button class="option" data-q="2" data-val="1" onclick="choose(this)"><span class="option-letter">B</span><span>Do you have green tea?</span><span class="option-badge">✓ Лучший</span></button>
+      <button class="option" data-q="2" data-val="0" onclick="choose(this)"><span class="option-letter">C</span><span>Is there green tea?</span><span class="option-badge">✓</span></button>
+      <button class="option" data-q="2" data-val="0" onclick="choose(this)"><span class="option-letter">D</span><span>You have green tea?</span><span class="option-badge">✓</span></button>
+    </div>
+    <div class="comment-box" id="c2">
+      <div class="comment-row"><b>A —</b> калька с русского "у вас есть". В английском так вопрос не строят.</div>
+      <div class="comment-row"><b>B —</b> стандарт. Именно так спрашивают в кафе, магазине, отеле.</div>
+      <div class="comment-row"><b>C —</b> звучит как вопрос о существовании чая в природе, не к конкретному человеку.</div>
+      <div class="comment-row"><b>D —</b> без вспомогательного глагола. Только интонация тянет — в письменной речи не работает.</div>
+    </div>
+    <button class="btn-next" id="n2" onclick="next(3)">Следующий вопрос →</button>
+  </div>
+
+  <div class="q-card" id="q3">
+    <div class="q-number">Вопрос 3 из 8</div>
+    <div class="q-situation">Вы в отеле. Нужно вежливо попросить поменять номер — он шумный.</div>
+    <div class="q-question">Как попросите?</div>
+    <div class="options">
+      <button class="option" data-q="3" data-val="1" onclick="choose(this)"><span class="option-letter">A</span><span>Could you change my room, please?</span><span class="option-badge">✓ Лучший</span></button>
+      <button class="option" data-q="3" data-val="0.5" onclick="choose(this)"><span class="option-letter">B</span><span>Can you change my room, please?</span><span class="option-badge">Тоже работает</span></button>
+      <button class="option" data-q="3" data-val="0" onclick="choose(this)"><span class="option-letter">C</span><span>Would you mind to change my room?</span><span class="option-badge">✓</span></button>
+      <button class="option" data-q="3" data-val="0" onclick="choose(this)"><span class="option-letter">D</span><span>I would like you change my room.</span><span class="option-badge">✓</span></button>
+    </div>
+    <div class="comment-box" id="c3">
+      <div class="comment-row"><b>A —</b> вежливо и точно. "Could" мягче "can" — именно то, что нужно на ресепшене.</div>
+      <div class="comment-row"><b>B —</b> тоже работает, просто чуть менее формально. Тебя поймут и помогут.</div>
+      <div class="comment-row"><b>C —</b> классическая ловушка: после "would you mind" нужно "-ing" (changing), не инфинитив.</div>
+      <div class="comment-row"><b>D —</b> грамматически сломан: после "I would like" нужно "you to change".</div>
+    </div>
+    <button class="btn-next" id="n3" onclick="next(4)">Следующий вопрос →</button>
+  </div>
+
+  <div class="q-card" id="q4">
+    <div class="q-number">Вопрос 4 из 8</div>
+    <div class="q-situation">Друг пишет: "What are you doing right now?" Вы сидите в кафе и пьёшь кофе.</div>
+    <div class="q-question">Как ответите?</div>
+    <div class="options">
+      <button class="option" data-q="4" data-val="0" onclick="choose(this)"><span class="option-letter">A</span><span>I sit in a café and drink coffee.</span><span class="option-badge">✓</span></button>
+      <button class="option" data-q="4" data-val="0" onclick="choose(this)"><span class="option-letter">B</span><span>I'm sitting in a café and I drink coffee.</span><span class="option-badge">✓</span></button>
+      <button class="option" data-q="4" data-val="1" onclick="choose(this)"><span class="option-letter">C</span><span>I'm sitting in a café and drinking coffee.</span><span class="option-badge">✓ Лучший</span></button>
+      <button class="option" data-q="4" data-val="0.5" onclick="choose(this)"><span class="option-letter">D</span><span>I'm sitting in a café and I'm drinking coffee.</span><span class="option-badge">Тоже работает</span></button>
+    </div>
+    <div class="comment-box" id="c4">
+      <div class="comment-row"><b>A —</b> Present Simple, не отвечает на вопрос "прямо сейчас". Звучит как "я вообще сижу в кафе по жизни".</div>
+      <div class="comment-row"><b>B —</b> смешивает времена без причины: Continuous + Simple в одном предложении.</div>
+      <div class="comment-row"><b>C —</b> естественно и точно. Оба глагола в одной форме, параллельная конструкция.</div>
+      <div class="comment-row"><b>D —</b> тоже правильно, просто чуть избыточно. Носитель так скажет реже.</div>
+    </div>
+    <button class="btn-next" id="n4" onclick="next(5)">Следующий вопрос →</button>
+  </div>
+
+  <div class="q-card" id="q5">
+    <div class="q-number">Вопрос 5 из 8</div>
+    <div class="q-situation">Вы потерялись в Лиссабоне. Местный отвечает: "The station is on the left, next to the big hotel."</div>
+    <div class="q-question">Что он сказал?</div>
+    <div class="options">
+      <button class="option" data-q="5" data-val="0" onclick="choose(this)"><span class="option-letter">A</span><span>Станция слева, перед большим отелем.</span><span class="option-badge">✓</span></button>
+      <button class="option" data-q="5" data-val="0" onclick="choose(this)"><span class="option-letter">B</span><span>Станция слева, напротив большого отеля.</span><span class="option-badge">✓</span></button>
+      <button class="option" data-q="5" data-val="0" onclick="choose(this)"><span class="option-letter">C</span><span>Станция слева, за большим отелем.</span><span class="option-badge">✓</span></button>
+      <button class="option" data-q="5" data-val="1" onclick="choose(this)"><span class="option-letter">D</span><span>Станция слева, рядом с большим отелем.</span><span class="option-badge">✓ Лучший</span></button>
+    </div>
+    <div class="comment-box" id="c5">
+      <div class="comment-row"><b>A —</b> "перед" — это "in front of". Next to так не переводится.</div>
+      <div class="comment-row"><b>B —</b> "напротив" — это "opposite". Близко по смыслу, но другое слово.</div>
+      <div class="comment-row"><b>C —</b> "за" — это "behind". Пойдёте в другую сторону.</div>
+      <div class="comment-row"><b>D —</b> "next to" — рядом, вплотную. Именно это и сказал местный.</div>
+    </div>
+    <button class="btn-next" id="n5" onclick="next(6)">Следующий вопрос →</button>
+  </div>
+
+  <div class="q-card" id="q6">
+    <div class="q-number">Вопрос 6 из 8</div>
+    <div class="q-situation">Иностранец зовёт встретиться в воскресенье. Вы планировали музей, но готов перенести. Хотите сказать: "Я собирался в музей, но могу перенести."</div>
+    <div class="q-question">Как скажете?</div>
+    <div class="options">
+      <button class="option" data-q="6" data-val="1" onclick="choose(this)"><span class="option-letter">A</span><span>I was going to visit a museum, but I can move it.</span><span class="option-badge">✓ Лучший</span></button>
+      <button class="option" data-q="6" data-val="0" onclick="choose(this)"><span class="option-letter">B</span><span>I will visit a museum, but I can change it.</span><span class="option-badge">✓</span></button>
+      <button class="option" data-q="6" data-val="0" onclick="choose(this)"><span class="option-letter">C</span><span>I was going to visit a museum, but I will move it.</span><span class="option-badge">✓</span></button>
+      <button class="option" data-q="6" data-val="0" onclick="choose(this)"><span class="option-letter">D</span><span>I'm going to visit a museum, but I can move it.</span><span class="option-badge">✓</span></button>
+    </div>
+    <div class="comment-box" id="c6">
+      <div class="comment-row"><b>A —</b> точно. "Was going to" — план, который уже был. "I can move it" — мягкое предложение перенести.</div>
+      <div class="comment-row"><b>B —</b> "will visit" — звучит как спонтанное решение прямо сейчас, не как существующий план.</div>
+      <div class="comment-row"><b>C —</b> "I will move it" — твёрдое обещание, а не "могу перенести".</div>
+      <div class="comment-row"><b>D —</b> "I'm going to" говорит, что план актуален. Противоречит смыслу второй части.</div>
+    </div>
+    <button class="btn-next" id="n6" onclick="next(7)">Следующий вопрос →</button>
+  </div>
+
+  <div class="q-card" id="q7">
+    <div class="q-number">Вопрос 7 из 8</div>
+    <div class="q-situation">Коллега спрашивает: "How was your trip?" Хотите сказать: "Было здорово. Мы посетили три города и попробовали местную еду."</div>
+    <div class="q-question">Как ответите?</div>
+    <div class="options">
+      <button class="option" data-q="7" data-val="0" onclick="choose(this)"><span class="option-letter">A</span><span>It was great. We visited three cities and we tried local food.</span><span class="option-badge">✓</span></button>
+      <button class="option" data-q="7" data-val="0" onclick="choose(this)"><span class="option-letter">B</span><span>It was great. We were visiting three cities and trying the local food.</span><span class="option-badge">✓</span></button>
+      <button class="option" data-q="7" data-val="0" onclick="choose(this)"><span class="option-letter">C</span><span>It was great. We was visited three cities and tried the local food.</span><span class="option-badge">✓</span></button>
+      <button class="option" data-q="7" data-val="1" onclick="choose(this)"><span class="option-letter">D</span><span>It was great. We visited three cities and tried the local food.</span><span class="option-badge">✓ Лучший</span></button>
+    </div>
+    <div class="comment-box" id="c7">
+      <div class="comment-row"><b>A —</b> почти верно, но пропущен артикль "the": речь о конкретной еде той поездки, не о еде вообще.</div>
+      <div class="comment-row"><b>B —</b> Past Continuous здесь не подходит: поездка завершена, есть чёткое начало и конец. "Were visiting" — как будто действие незаконченное.</div>
+      <div class="comment-row"><b>C —</b> "was visited" — неверная форма. Глагол стоит в пассивном залоге, хотя субъект сам совершал действие.</div>
+      <div class="comment-row"><b>D —</b> точно и естественно. Past Simple + артикль на месте.</div>
+    </div>
+    <button class="btn-next" id="n7" onclick="next(8)">Следующий вопрос →</button>
+  </div>
+
+  <div class="q-card" id="q8">
+    <div class="q-number">Вопрос 8 из 8</div>
+    <div class="q-situation">Вы объясняете иностранцу, почему опоздал. Хотите сказать что-то вроде "ну, в общем, пробки, ты понимаешь..."</div>
+    <div class="q-question">Как это прозвучит естественно?</div>
+    <div class="options">
+      <button class="option" data-q="8" data-val="1" onclick="choose(this)"><span class="option-letter">A</span><span>Well, there was traffic, you know?</span><span class="option-badge">✓ Лучший</span></button>
+      <button class="option" data-q="8" data-val="0" onclick="choose(this)"><span class="option-letter">B</span><span>So, in general, there was traffic.</span><span class="option-badge">✓</span></button>
+      <button class="option" data-q="8" data-val="0" onclick="choose(this)"><span class="option-letter">C</span><span>Actually, there was traffic, I mean.</span><span class="option-badge">✓</span></button>
+      <button class="option" data-q="8" data-val="0" onclick="choose(this)"><span class="option-letter">D</span><span>Anyway, it was traffic, let me think.</span><span class="option-badge">✓</span></button>
+    </div>
+    <div class="comment-box" id="c8">
+      <div class="comment-row"><b>A —</b> живая связка для объяснений. "Well" смягчает начало, "you know" приглашает собеседника согласиться.</div>
+      <div class="comment-row"><b>B —</b> "in general" — книжный оборот, в живом объяснении звучит скованно и официально.</div>
+      <div class="comment-row"><b>C —</b> "I mean" уточняет мысль, а не завершает объяснение. Стоит не в том месте.</div>
+      <div class="comment-row"><b>D —</b> "let me think" — когда ищут слово, не когда объясняют ситуацию. И "it was traffic" — неправильная конструкция.</div>
+    </div>
+    <button class="btn-next" id="n8" onclick="showResult()">Посмотреть результат →</button>
+  </div>
+
+  <div class="result-card" id="result">
+    <div class="result-score" id="res-score">0</div>
+    <div class="result-max">из 8 баллов</div>
+    <div class="result-label" id="res-label"></div>
+    <div class="result-desc" id="res-desc"></div>
+    <div class="result-divider"></div>
+    <div class="personal-title">Что подтянуть перед летом</div>
+    <div id="personal-items"></div>
+    <div class="cta-block">
+      <p>Этим летом я дам всю необходимую грамматику по своей методологии. Только то, что действительно нужно в живой речи.<br><br>Я собираю небольшую закрытую группу, стартуем в середине июня. Если откликается — напишите мне в Telegram слово <span class="cta-word">лето</span>, расскажу подробнее.</p>
+      <a href="https://t.me/ArtemEnglishLessons" class="btn-tg">Написать в Telegram →</a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const scores = {};
+const gaps = {
+  1: { title: 'Present Simple и артикли', desc: 'Первое предложение о себе — и оно уже многое говорит об уровне. Артикль перед профессией и правильная форма глагола — это фундамент.' },
+  2: { title: 'Вопросы с do/does', desc: '"Do you have" — базовый вопрос, без которого разговор в кафе, магазине и отеле превращается в угадайку.' },
+  3: { title: 'Модальные глаголы', desc: 'Could / can / would — не синонимы. Один глагол меняет всё впечатление о вас в разговоре.' },
+  4: { title: 'Present Continuous', desc: 'Рассказать что происходит прямо сейчас — это каждый второй разговор. Если здесь пробел, это слышно сразу.' },
+  5: { title: 'Предлоги места', desc: 'Next to, opposite, in front of, behind — разные слова для разных направлений. Перепутаешь — пойдёшь не туда.' },
+  6: { title: 'Будущее время: going to vs will', desc: '"Was going to" — план, который уже был. Путаница между формами будущего — одна из самых заметных ошибок для носителей.' },
+  7: { title: 'Past Simple', desc: 'Рассказать что было — это половина живых разговоров. Без Past Simple рассказ о поездке звучит как телеграмма.' },
+  8: { title: 'Живая речь и филлеры', desc: 'Basically, you know, I mean — это не мусорные слова. Это то, что отличает живую речь от переведённой с русского.' }
+};
+
+function choose(btn) {
+  const q = parseInt(btn.dataset.q);
+  if (scores[q] !== undefined) return;
+  const val = parseFloat(btn.dataset.val);
+  scores[q] = val;
+  btn.closest('.options').querySelectorAll('.option').forEach(o => {
+    o.classList.add('disabled');
+    const v = parseFloat(o.dataset.val);
+    if (v === 1) o.classList.add('correct');
+    else if (v === 0.5) o.classList.add('partial');
+  });
+  if (val === 0) btn.classList.add('wrong');
+  document.getElementById('c' + q).classList.add('show');
+  document.getElementById('n' + q).classList.add('show');
+  document.getElementById('progress').style.width = (q / 8 * 100) + '%';
+}
+
+function next(n) {
+  document.getElementById('q' + (n-1)).classList.remove('active');
+  document.getElementById('q' + n).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showResult() {
+  document.getElementById('q8').classList.remove('active');
+  document.getElementById('progress').style.width = '100%';
+  let total = 0;
+  for (let k in scores) total += scores[k];
+  total = Math.round(total * 2) / 2;
+  document.getElementById('res-score').textContent = total % 1 === 0 ? total : total.toFixed(1);
+  let label, desc;
+  if (total >= 7) {
+    label = '🌍 Ты готов к лету';
+    desc = 'Серьёзно. Можете общаться в путешествии, не теряетесь в базовых ситуациях. Единственный вопрос: а говорите ли вы так же уверенно вслух, как выбираете варианты в тесте?';
+  } else if (total >= 5) {
+    label = '🟡 Почти готов, но есть дыры';
+    desc = 'База есть. Но в паре мест спотыкаетесь — и именно в этих местах в реальном разговоре возникает пауза, которая выбивает из колеи. Это поправимо, и быстро.';
+  } else if (total >= 3) {
+    label = '🔧 Фундамент нужен';
+    desc = 'Вы понимаете больше, чем можете сказать — классическая история. Теория где-то была, но в живых ситуациях рассыпается.';
+  } else {
+    label = '📍 Честный старт';
+    desc = 'Зато теперь вы точно знаете, где находитесь. Это лучше, чем годами думать "надо бы начать". Начало — вот оно.';
+  }
+  document.getElementById('res-label').textContent = label;
+  document.getElementById('res-desc').textContent = desc;
+  const container = document.getElementById('personal-items');
+  const missed = Object.keys(scores).filter(k => scores[k] < 1);
+  if (missed.length === 0) {
+    container.innerHTML = '<div class="no-gaps">Пробелов не обнаружено — отличный результат 🎉</div>';
+  } else {
+    missed.forEach(k => {
+      const g = gaps[k];
+      container.innerHTML += '<div class="personal-item"><div class="personal-icon">!</div><div><strong>' + g.title + '</strong><span>' + g.desc + '</span></div></div>';
+    });
+  }
+  document.getElementById('result').classList.add('show');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
